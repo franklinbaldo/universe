@@ -1,7 +1,7 @@
 import init, { BrowserMachine } from './pkg/universe_web.js';
 let machine, context=0;
 function report(prediction=null) {
-  postMessage({ready:true,prediction,head:machine.head(),twist:machine.twist(),quality:machine.quality(),tape:Array.from(machine.tape())});
+  postMessage({ready:true,prediction,head:machine.head(),twist:machine.twist(),quality:machine.quality(),klBits:machine.kl_bits(),energySEU:machine.energy(),energyResidual:machine.energy_residual(),learningCostSEU:machine.cumulative_learning_cost(),tape:Array.from(machine.tape())});
 }
 try {
   await init();

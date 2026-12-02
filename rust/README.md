@@ -1,6 +1,6 @@
 # Rust migration vertical slice
 
-Provisional implementation of the public TypeScript baseline's tape/context update, with fixed neutral initialization. It is not a port of private papers code. KL and energy accounting, full snapshots, animal graph, Babylon renderer, and complete frontend migration are not implemented. The generated static shell and a small JS browser bridge run one machine in a WASM worker.
+Provisional implementation of the public TypeScript baseline's tape/context update, with fixed neutral initialization. It is not a port of private papers code. Single-observation Beta KL (before evidence decay) and an aggregate simulated energy ledger are implemented. The browser demo starts with 100 SEU and rejects unaffordable steps without mutating machine state. Full snapshots, animal graph, Babylon renderer, and complete frontend migration are not implemented. The generated static shell and a small JS browser bridge run one machine in a WASM worker.
 
 From repository root:
 
