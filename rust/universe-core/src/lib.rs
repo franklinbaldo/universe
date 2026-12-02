@@ -1,5 +1,6 @@
 //! Provisional Rust reference, not a certified papers implementation.
 mod energy;
+pub mod animal;
 pub use energy::EnergyLedger;
 
 // KL(Beta(a+1,b)||Beta(a,b)) = ln((a+b)/a)+psi(a+1)-psi(a+b+1).

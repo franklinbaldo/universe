@@ -29,3 +29,24 @@ impl BrowserMachine {
     pub fn quality(&self) -> f64 { self.inner.quality }
     pub fn tape(&self) -> Vec<f64> { self.inner.tape.to_vec() }
 }
+
+#[wasm_bindgen]
+pub struct BrowserAnimal { inner: universe_core::animal::Animal }
+#[wasm_bindgen]
+impl BrowserAnimal {
+    #[wasm_bindgen(constructor)]
+    pub fn new(energy:f64, price:f64, exploration_period:u32)->Result<BrowserAnimal,JsError> {
+        let inner=universe_core::animal::Animal::new(&[Topology::Circular,Topology::Linear,Topology::Mobius],energy,price,u64::from(exploration_period))
+            .ok_or_else(||JsError::new("Invalid animal configuration"))?;
+        Ok(Self{inner})
+    }
+    pub fn step(&mut self,bits:Vec<u8>,contexts:Vec<u8>)->Result<f64,JsError>{
+        if bits.iter().any(|&b|b>1){return Err(JsError::new("Expected binary observations"));}
+        let observations:Vec<bool>=bits.into_iter().map(|b|b==1).collect();
+        self.inner.step(&observations,&contexts).map(|s|s.prediction).map_err(|e|JsError::new(&format!("{e:?}")))
+    }
+    pub fn energy(&self)->f64{self.inner.ledger().active()}
+    pub fn residual(&self)->f64{self.inner.ledger().residual()}
+    pub fn purchases(&self)->f64{self.inner.purchases() as f64}
+    pub fn selected(&self)->i32{self.inner.last_choice().map(|i|i as i32).unwrap_or(-1)}
+}

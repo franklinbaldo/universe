@@ -12,3 +12,7 @@ python3 -m http.server 8080 --directory dist-rust
 ```
 
 Open http://localhost:8080. Requires Rust, wasm-pack, and wasm32 target. No server-side simulation. Existing TypeScript application remains unchanged. No claim of native/WASM or canonical parity until pinned differential fixtures are executed.
+
+## Provisional multi-machine animal
+
+`universe_core::animal::Animal` and `BrowserAnimal` share a budget across a local predictor and candidate sensor machines. Purchased reports update a Beta reliability posterior; a conservative Cantelli lower bound gates non-exploratory purchases by estimated Brier improvement minus price. Round-robin probes preserve exploration. Communication price is consumed as sensory cost, not an organ-to-organ balance transfer. No inter-animal exchange. All machines still learn independently each tick; this prototype does not yet save their learning costs through selective activation. The API assumes causal inputs supplied by the caller; no physical sensor timing enforcement yet. No claim of calibrated utility, canonical policy, or measured benefit. BrowserAnimal is exported but the existing single-machine page is unchanged. Added tests cover invalid inputs, atomic budget failure, conservation, abstention and informative sensors. Tests not executed here.
