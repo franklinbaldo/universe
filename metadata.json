@@ -1,0 +1,6 @@
+{
+  "name": "Bayesian Universe Web Lab",
+  "description": "Interactive 3D browser-based scientific laboratory for simulating, observing, and investigating the Bayesian Universe with decoupled Web Worker physics, Babylon.js WebGPU/WebGL2 rendering, local Bayesian learning adapters, and portable persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

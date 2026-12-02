@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#07090E"/>
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#1E293B" stroke-width="6"/>
+  <!-- Outer isometric Bayesian chamber wireframe -->
+  <polygon points="256,88 402,172 402,340 256,424 110,340 110,172" fill="#0B0E17" stroke="#06B6D4" stroke-width="10" stroke-linejoin="round"/>
+  <polyline points="110,172 256,256 402,172" fill="none" stroke="#06B6D4" stroke-width="8" stroke-linejoin="round" opacity="0.75"/>
+  <line x1="256" y1="256" x2="256" y2="424" stroke="#06B6D4" stroke-width="8" opacity="0.75"/>
+  <!-- Concentric causal wave horizons -->
+  <circle cx="256" cy="256" r="108" fill="none" stroke="#06B6D4" stroke-width="4" stroke-dasharray="12 10" opacity="0.45"/>
+  <circle cx="256" cy="256" r="64" fill="none" stroke="#F59E0B" stroke-width="6" opacity="0.85"/>
+  <!-- Central Bayesian kernel node & optical vertices -->
+  <circle cx="256" cy="256" r="22" fill="#F59E0B"/>
+  <circle cx="256" cy="88" r="11" fill="#06B6D4"/>
+  <circle cx="402" cy="172" r="11" fill="#06B6D4"/>
+  <circle cx="110" cy="172" r="11" fill="#06B6D4"/>
+  <circle cx="256" cy="424" r="11" fill="#06B6D4"/>
+</svg>
