@@ -86,3 +86,17 @@ Bayesian Universe Web Lab strictly separates **Canonical Scientific Contracts** 
 - [ ] `npm run build` produces a clean static PWA bundle (including `manifest.webmanifest` and Workbox service worker) with zero external API keys required.
 - [ ] Switching Physics or Compute backends, editing/dragging chamber obstacles & lights, applying Chamber Scenario Templates, or switching Observation modes (`Universe`, `Animal`, `Anatomy`, `Sensory`), preserves continuity without restarting the worker.
 - [ ] Enabling **Headless Mode** pauses Babylon.js rendering completely while worker tick throughput accelerates.
+
+
+## 4. Rust-first migration (proposed, not yet implemented)
+
+Use a Rust workspace with a native/WASM scientific core, a versioned snapshot and command protocol, and a statically generated Rust frontend (evaluate Leptos CSR + Trunk or Dioxus static export with WASM hydration). SSG alone cannot run an interactive universe. Retain a small JavaScript bridge for Babylon.js and browser APIs until a measured alternative is proven. Keep the existing TypeScript application as a baseline until parity is established.
+
+- `universe-core`: deterministic tick, state, RNG, tape operators and energy; native tests and WASM builds from the same source.
+- `universe-web`: WASM worker protocol; renderer consumes read-only snapshots; hardware settings must not silently change scientific laws.
+- `universe-site`: static shell and interactive WASM frontend; no server required for simulation.
+- `papers`: authoritative reference and pinned fixture generator, not a public source mirror. Review publication permissions before copying private research into this public repository.
+
+Start with UnifiedMachine fixtures from papers PRs #2750–#2753, then physical I11 fixtures from #2806 (R17 mechanics and R19/R20 optics). Keep the original C++ bridge as reference; assess Rust port versus direct C ABI/WASM reuse before replacing it. Require step-by-step comparisons of predictions, head state, tape writes, posterior evidence, energy and RNG, including negative controls, restart and regime switches. Do not infer equivalence from the six local invariant checks. The current validator intentionally leaves canonicalReady false until independent pinned differential evidence is implemented.
+
+The next gate is a reproducible Rust native/WASM vertical slice against those fixtures, followed by static frontend migration; do not remove the TypeScript baseline prematurely.
