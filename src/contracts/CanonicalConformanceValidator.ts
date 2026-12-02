@@ -1,5 +1,6 @@
 import type {
   CanonicalConformanceReport,
+  ContractProvenance,
   ConformanceCheckItem,
   IPhysicsBackend,
   IScientificOpticsEngine,
@@ -14,10 +15,14 @@ import { FastWorldPhysics } from '../simulation/PhysicsBackend/FastWorldPhysics'
 import { EnergyLedger } from '../simulation/SimulationKernel/EnergyLedger';
 import { RandomState } from '../simulation/SimulationKernel/RandomState';
 
+export type ConformanceLedger = Pick<EnergyLedger, 'reset' | 'recordInjection' | 'recordMetabolic' | 'recordLearning' | 'recordMotor' | 'recordSensory' | 'recordMarketTransfer' | 'setActiveAnimalEnergySum' | 'snapshot'> & { readonly provenance: ContractProvenance };
+
 export interface ConformanceCandidateAdapters {
   machineAdapter?: IUnifiedMachineAdapter;
   physicsFactory?: () => IPhysicsBackend;
   opticsEngine?: IScientificOpticsEngine;
+  ledgerFactory?: () => ConformanceLedger;
+  betaKl?: (a1: number, b1: number, a0: number, b0: number) => number;
 }
 
 /**
@@ -71,14 +76,15 @@ export async function runCanonicalConformanceSuite(
   // 2. UnifiedMachine: Exact Beta KL divergence Gibbs inequality & identity
   {
     const t0 = performance.now();
-    const klSelf = betaKlDivergenceBits(3.5, 2.25, 3.5, 2.25);
-    const klShift = betaKlDivergenceBits(4.5, 2.25, 3.5, 2.25);
+    const kl = candidates?.betaKl ?? betaKlDivergenceBits;
+    const klSelf = kl(3.5, 2.25, 3.5, 2.25);
+    const klShift = kl(4.5, 2.25, 3.5, 2.25);
     const passed = Math.abs(klSelf) < 1e-9 && klShift > 0 && Number.isFinite(klShift);
     checks.push({
       id: 'um-kl-gibbs',
       subsystem: 'UnifiedMachine',
       contractInvariant: 'Exact Beta KL divergence satisfies KL(P||P)=0 and KL(P||Q)>0 (Gibbs inequality)',
-      provenance: machineAdapter.provenance,
+      provenance: candidates?.betaKl ? machineAdapter.provenance : 'provisional-phase2',
       passed,
       measuredValue: `KL(self)=${klSelf.toExponential(1)}, KL(shift)=${klShift.toFixed(5)} bits`,
       threshold: 'KL(self)<1e-9, KL(shift)>0',
@@ -217,7 +223,7 @@ export async function runCanonicalConformanceSuite(
   // 6. EnergyLedger: Zero conservation residual across multi-category SEU accounting
   {
     const t0 = performance.now();
-    const ledger = new EnergyLedger();
+    const ledger = candidates?.ledgerFactory?.() ?? Object.assign(new EnergyLedger(), { provenance: 'provisional-phase1' as const });
     ledger.reset(500);
     ledger.recordInjection(100);
     ledger.recordMetabolic(12.5);
@@ -227,12 +233,13 @@ export async function runCanonicalConformanceSuite(
     ledger.recordMarketTransfer(18.0);
     ledger.setActiveAnimalEnergySum(600 - 28.0);
     const snap = ledger.snapshot();
-    const passed = Math.abs(snap.conservationResidual) < 1e-10 && snap.unit === 'SEU';
+    const expected = snap.totalInjected - snap.totalActiveInAnimals - snap.totalMetabolicConsumed - snap.totalLearningConsumed - snap.totalMotorConsumed - snap.totalSensoryConsumed;
+    const passed = Math.abs(expected) < 1e-10 && Math.abs(snap.conservationResidual - expected) < 1e-10 && snap.unit === 'SEU' && snap.totalInjected === 600 && snap.totalActiveInAnimals === 572 && snap.totalMetabolicConsumed === 12.5 && snap.totalLearningConsumed === 7.25 && snap.totalMotorConsumed === 5.25 && snap.totalSensoryConsumed === 3 && snap.totalMarketVolume === 18;
     checks.push({
       id: 'ledger-seu-conservation',
       subsystem: 'EnergyLedger',
       contractInvariant: 'Strict SEU accounting conservation (injected - active - consumed = 0)',
-      provenance: 'provisional-phase1',
+      provenance: ledger.provenance,
       passed,
       measuredValue: `residual=${snap.conservationResidual.toExponential(2)} SEU`,
       threshold: '|residual| < 1e-10',
@@ -254,7 +261,8 @@ export async function runCanonicalConformanceSuite(
     totalChecks: checks.length,
     passedChecks,
     allPassed: passedChecks === checks.length,
-    canonicalReady: passedChecks === checks.length && provisionalAdaptersDetected.length === 0,
+    // Smoke checks alone cannot establish equivalence to a pinned papers revision.
+    canonicalReady: false,
     provisionalAdaptersDetected,
     checks,
   };

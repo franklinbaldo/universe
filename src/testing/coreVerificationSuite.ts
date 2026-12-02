@@ -1455,5 +1455,26 @@ export async function runCoreVerificationSuite(): Promise<VerificationTestResult
     )
   );
 
+  results.push(await runTest(
+    'p12-reject-faulty-candidates', 'Phase12Canonical',
+    'Injected KL and ledger faults are detected rather than testing defaults',
+    async () => {
+      class BrokenLedger extends EnergyLedger {
+        readonly provenance = 'canonical-papers' as const;
+        override snapshot() {
+          return { ...super.snapshot(), totalMarketVolume: 0 };
+        }
+      }
+      const report = await runCanonicalConformanceSuite({
+        betaKl: () => 0,
+        ledgerFactory: () => new BrokenLedger(),
+      });
+      assert(report.checks.find(c => c.id === 'um-kl-gibbs')?.passed === false, 'Broken KL accepted');
+      assert(report.checks.find(c => c.id === 'ledger-seu-conservation')?.passed === false, 'Broken ledger accepted');
+      assert(!report.allPassed && !report.canonicalReady, 'Faulty candidates accepted');
+      return 'Both injected faults rejected';
+    }
+  ));
+
   return results;
 }

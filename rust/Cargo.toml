@@ -1,0 +1,3 @@
+[workspace]
+members = ["universe-core", "universe-web", "universe-site"]
+resolver = "2"
