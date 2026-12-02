@@ -50,3 +50,6 @@ impl BrowserAnimal {
     pub fn purchases(&self)->f64{self.inner.purchases() as f64}
     pub fn selected(&self)->i32{self.inner.last_choice().map(|i|i as i32).unwrap_or(-1)}
 }
+
+#[cfg(target_arch = "wasm32")]
+mod ui;

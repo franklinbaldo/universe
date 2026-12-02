@@ -1,17 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rust Universe Lab</title><style>body{font:1rem system-ui;background:#10151d;color:#e5edf7;max-width:48rem;margin:3rem auto;padding:1rem}button,select{font:inherit;padding:.5rem;margin:.25rem}pre{white-space:pre-wrap}</style></head>
-<body><h1>Rust Universe Lab</h1><p>Provisional machine demo, not canonical papers.</p>
+<title>Rust Universe Lab</title><style>body{font:1rem system-ui;background:#10151d;color:#e5edf7;max-width:48rem;margin:3rem auto;padding:1rem}button,select{font:inherit;padding:.5rem;margin:.25rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head>
+<body><h1>Rust Universe Lab</h1><p>Provisional single-machine control. Not canonical papers.</p>
 <label>Topology <select id="topology"><option value="0">Linear</option><option value="1">Circular</option><option value="2">Möbius</option></select></label>
-<button id="reset" disabled>Reset</button><button id="zero" disabled>Observe 0</button><button id="one" disabled>Observe 1</button><pre id="state" role="status">Loading WASM…</pre>
-<script type="module">
-const $=id=>document.getElementById(id);
-const worker=new Worker('./worker.js',{type:'module'});
-worker.onmessage=({data})=>{
- $('state').textContent=data.error||JSON.stringify(data,null,2);
- if(data.ready) for(const id of ['reset','zero','one']) $(id).disabled=false;
-};
-worker.onerror=e=>{$('state').textContent=e.message;};
-$('reset').onclick=()=>worker.postMessage({reset:Number($('topology').value)});
-for(const [id,bit] of [['zero',false],['one',true]]) $(id).onclick=()=>worker.postMessage({bit});
-</script></body></html>
+<button id="reset" disabled>Reset</button><button id="zero" disabled>Observe 0</button><button id="one" disabled>Observe 1</button>
+<pre id="state" role="status">Loading WASM…</pre><p id="error" role="alert"></p>
+<script type="module" src="./boot.js"></script></body></html>
